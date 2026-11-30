@@ -15,14 +15,89 @@ import type { TextInputInstance } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { API_BASE_URL } from '@/constants/api';
-import { Spacing } from '@/constants/theme';
+import { DisplayFonts, Spacing } from '@/constants/theme';
 import { useAuth } from '@/context/auth-context';
 import { useTheme } from '@/hooks/use-theme';
 
 type Exercise = { id: number; name: string; muscle_group: string | null };
 
-// Show the user after they try to submit: either it worked, or it didn't
+// Matches the shape returned by GET /api/logs in backend/index.js.
+type LoggedSet = {
+  id: number;
+  exercise_id: number;
+  weight: number;
+  reps: number;
+  rpe: number | null;
+  logged_at: string;
+};
+
+// Show the user after they try to submit
 type Status = { type: 'success' | 'error'; message: string };
+
+type Recommendation = {
+  weight: number;
+  reps: number;
+  note: string;
+  lastWeight: number;
+  lastReps: number;
+  lastRpe: number | null;
+};
+
+// A simple, explainable progressive-overload rule based on how hard the last set felt (RPE)
+function getRecommendation(last: LoggedSet): Recommendation {
+  const { weight, reps, rpe } = last;
+
+  if (rpe != null) {
+    if (rpe <= 6) {
+      return {
+        weight: weight + 5,
+        reps,
+        note: 'Last time felt manageable. Add 5 lb and keep the same reps.',
+        lastWeight: weight,
+        lastReps: reps,
+        lastRpe: rpe,
+      };
+    }
+    if (rpe <= 8) {
+      return {
+        weight,
+        reps: reps + 1,
+        note: 'Solid effort last time. Keep the same weight and aim for one more rep.',
+        lastWeight: weight,
+        lastReps: reps,
+        lastRpe: rpe,
+      };
+    }
+    return {
+      weight,
+      reps,
+      note: 'That was close to max effort. Repeat the same weight and reps before adding more.',
+      lastWeight: weight,
+      lastReps: reps,
+      lastRpe: rpe,
+    };
+  }
+
+  // No RPE logged last time, fall back to a simple reps-based rule.
+  if (reps >= 12) {
+    return {
+      weight: weight + 5,
+      reps,
+      note: 'You hit a high rep count last time. Add 5 lb and keep the same reps.',
+      lastWeight: weight,
+      lastReps: reps,
+      lastRpe: null,
+    };
+  }
+  return {
+    weight,
+    reps,
+    note: 'Repeat the same weight and reps as last time.',
+    lastWeight: weight,
+    lastReps: reps,
+    lastRpe: null,
+  };
+}
 
 export default function LogScreen() {
   const theme = useTheme();
@@ -31,8 +106,12 @@ export default function LogScreen() {
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [selected, setSelected] = useState<Exercise | null>(null);
   const [showPicker, setShowPicker] = useState(false);
-  // null = showing the category list; a category name = showing that category's exercises
+  // null 
   const [pickerCategory, setPickerCategory] = useState<string | null>(null);
+
+  const [logs, setLogs] = useState<LoggedSet[]>([]);
+  const [recommendation, setRecommendation] = useState<Recommendation | null>(null);
+  const [showRecommendation, setShowRecommendation] = useState(false);
 
   // Form fields are kept as strings
   const [weight, setWeight] = useState('');
@@ -58,7 +137,7 @@ export default function LogScreen() {
           );
         }
       } catch {
-        // Picker just stays empty — handleSubmit catches the missing selection.
+        // Picker just stays empty
       }
     }
     loadExercises();
@@ -67,7 +146,32 @@ export default function LogScreen() {
     };
   }, []);
 
-  // Muscle groups in the order they first appear 
+  // Pulls in past logs so a recommendation can be shown 
+  useEffect(() => {
+    let cancelled = false;
+    async function loadLogs() {
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/logs`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (response.status === 401) {
+          await logout();
+          return;
+        }
+        if (response.ok && !cancelled) {
+          setLogs(await response.json());
+        }
+      } catch {
+        // No history available just means no recommendation popup 
+      }
+    }
+    loadLogs();
+    return () => {
+      cancelled = true;
+    };
+  }, [token, logout]);
+
+  // Muscle groups in the order they first appear
   const categories = useMemo(() => {
     const seen: string[] = [];
     for (const exercise of exercises) {
@@ -85,6 +189,26 @@ export default function LogScreen() {
   const openPicker = () => {
     setPickerCategory(null);
     setShowPicker(true);
+  };
+
+  const handleSelectExercise = (exercise: Exercise) => {
+    setSelected(exercise);
+    setShowPicker(false);
+
+    // logs is sorted newest-first by the backend
+    const lastLog = logs.find((log) => log.exercise_id === exercise.id);
+    if (lastLog) {
+      setRecommendation(getRecommendation(lastLog));
+      setShowRecommendation(true);
+    }
+  };
+
+  const handleUseRecommendation = () => {
+    if (recommendation) {
+      setWeight(String(recommendation.weight));
+      setReps(String(recommendation.reps));
+    }
+    setShowRecommendation(false);
   };
 
   const handleSubmit = async () => {
@@ -147,6 +271,7 @@ export default function LogScreen() {
       }
 
       setStatus({ type: 'success', message: 'Set logged!' });
+      setLogs((current) => [data, ...current]);
       setWeight('');
       setReps('');
       setRpe('');
@@ -291,10 +416,7 @@ export default function LogScreen() {
                 keyExtractor={(item) => String(item.id)}
                 renderItem={({ item }) => (
                   <Pressable
-                    onPress={() => {
-                      setSelected(item);
-                      setShowPicker(false);
-                    }}
+                    onPress={() => handleSelectExercise(item)}
                     style={[styles.exerciseRow, { borderBottomColor: theme.border }]}>
                     <ThemedText type={selected?.id === item.id ? 'smallBold' : 'default'}>
                       {item.name}
@@ -305,6 +427,69 @@ export default function LogScreen() {
             </>
           )}
         </ThemedView>
+      </Modal>
+
+      <Modal
+        visible={showRecommendation}
+        animationType="fade"
+        transparent
+        onRequestClose={() => setShowRecommendation(false)}>
+        <Pressable style={styles.recBackdrop} onPress={() => setShowRecommendation(false)} />
+        <View style={styles.recCenterWrap} pointerEvents="box-none">
+          <ThemedView style={[styles.recCard, { backgroundColor: theme.background }]}>
+            <Pressable onPress={() => setShowRecommendation(false)} style={styles.recClose}>
+              <ThemedText type="default" themeColor="textSecondary">
+                ✕
+              </ThemedText>
+            </Pressable>
+
+            <ThemedText type="eyebrow" themeColor="textSecondary">
+              {selected?.name}
+            </ThemedText>
+            <ThemedText type="displayTitle" style={styles.recTitle}>
+              Today&apos;s lift
+            </ThemedText>
+            <ThemedText themeColor="textSecondary" style={styles.recNote}>
+              {recommendation?.note}
+            </ThemedText>
+
+            <View style={[styles.recDivider, { backgroundColor: theme.border }]} />
+
+            {recommendation && (
+              <>
+                <ThemedText style={styles.recLine}>
+                  <ThemedText themeColor="textSecondary">Last time: </ThemedText>
+                  <ThemedText type="smallBold">
+                    {recommendation.lastWeight} lbs × {recommendation.lastReps} reps
+                  </ThemedText>
+                  {recommendation.lastRpe != null && (
+                    <ThemedText themeColor="textSecondary"> (RPE {recommendation.lastRpe})</ThemedText>
+                  )}
+                </ThemedText>
+                <ThemedText themeColor="textSecondary" style={styles.recTry}>
+                  → Try today: {recommendation.weight} lbs × {recommendation.reps} reps
+                </ThemedText>
+              </>
+            )}
+
+            <View style={[styles.recDivider, { backgroundColor: theme.border }]} />
+
+            <View style={styles.recButtonsRow}>
+              <Pressable
+                onPress={() => setShowRecommendation(false)}
+                style={[styles.recButtonSecondary, { borderColor: theme.border }]}>
+                <ThemedText type="smallBold">Got it</ThemedText>
+              </Pressable>
+              <Pressable
+                onPress={handleUseRecommendation}
+                style={[styles.recButtonPrimary, { backgroundColor: theme.text }]}>
+                <ThemedText themeColor="background" type="smallBold">
+                  Use This
+                </ThemedText>
+              </Pressable>
+            </View>
+          </ThemedView>
+        </View>
       </Modal>
     </KeyboardAvoidingView>
   );
@@ -381,5 +566,64 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: Spacing.three,
     borderBottomWidth: 1,
+  },
+  recBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+  },
+  recCenterWrap: {
+    ...StyleSheet.absoluteFillObject,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: Spacing.five,
+  },
+  recCard: {
+    width: '100%',
+    borderRadius: Spacing.four,
+    padding: Spacing.five,
+  },
+  recClose: {
+    position: 'absolute',
+    top: Spacing.three,
+    right: Spacing.three,
+    padding: Spacing.one,
+    zIndex: 1,
+  },
+  recTitle: {
+    marginTop: Spacing.one,
+    marginBottom: Spacing.two,
+  },
+  recNote: {
+    marginBottom: Spacing.three,
+  },
+  recDivider: {
+    height: 1,
+    marginBottom: Spacing.three,
+  },
+  recLine: {
+    marginBottom: Spacing.two,
+  },
+  recTry: {
+    fontFamily: DisplayFonts.italic,
+    fontSize: 22,
+    lineHeight: 28,
+    marginBottom: Spacing.three,
+  },
+  recButtonsRow: {
+    flexDirection: 'row',
+    gap: Spacing.three,
+  },
+  recButtonSecondary: {
+    flex: 1,
+    borderWidth: 1,
+    borderRadius: Spacing.two,
+    paddingVertical: Spacing.three,
+    alignItems: 'center',
+  },
+  recButtonPrimary: {
+    flex: 1,
+    borderRadius: Spacing.two,
+    paddingVertical: Spacing.three,
+    alignItems: 'center',
   },
 });
