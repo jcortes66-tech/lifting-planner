@@ -7,13 +7,14 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   View,
 } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 
+import { GoalsPicker } from '@/components/goals-picker';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+
 import { API_BASE_URL } from '@/constants/api';
 import { BottomTabInset, Spacing } from '@/constants/theme';
 import { GOALS_KEY } from '@/constants/profile-options';
@@ -108,6 +109,18 @@ export default function OverviewScreen() {
     await SecureStore.setItemAsync(GOALS_KEY, goals);
     setSavedGoals(goals);
     setIsEditingGoals(false);
+  };
+
+  const handleToggleGoal = (goal: string) => {
+    setGoals((current) => {
+      const lines = current
+        .split('\n')
+        .map((line) => line.trim())
+        .filter((line) => line.length > 0);
+      const isSelected = lines.includes(goal);
+      const next = isSelected ? lines.filter((line) => line !== goal) : [...lines, goal];
+      return next.join('\n');
+    });
   };
 
   const goalLines = useMemo(
@@ -222,21 +235,17 @@ export default function OverviewScreen() {
 
         {isEditingGoals ? (
           <>
-            <TextInput
-              value={goals}
-              onChangeText={setGoals}
-              multiline
-              placeholder="What are you training toward? Add one goal per line."
-              placeholderTextColor={theme.textSecondary}
-              style={[
-                styles.goalsInput,
-                { color: theme.text, backgroundColor: theme.background, borderColor: theme.border },
-              ]}
-            />
+            <ThemedText themeColor="textSecondary" style={styles.goalsHelp}>
+              Tap the ones you are training toward right now. Tap again to set one down.
+            </ThemedText>
+            <GoalsPicker selected={goalLines} onToggle={handleToggleGoal} />
             <Pressable
               onPress={handleSaveGoals}
               disabled={goals === savedGoals}
-              style={[styles.button, { backgroundColor: theme.text, opacity: goals === savedGoals ? 0.5 : 1 }]}>
+              style={[
+                styles.button,
+                { backgroundColor: theme.text, opacity: goals === savedGoals ? 0.5 : 1, marginTop: Spacing.three },
+              ]}>
               <ThemedText themeColor="background" type="smallBold">
                 {goals === savedGoals ? 'Saved' : 'Save Goals'}
               </ThemedText>
@@ -338,16 +347,8 @@ const styles = StyleSheet.create({
     marginTop: Spacing.two,
     marginBottom: Spacing.four,
   },
-  goalsInput: {
-    borderRadius: Spacing.two,
-    borderWidth: 1,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-    fontSize: 16,
-    minHeight: 100,
-    textAlignVertical: 'top',
-    marginTop: Spacing.two,
-    marginBottom: Spacing.three,
+  goalsHelp: {
+    marginBottom: Spacing.two,
   },
   button: {
     borderRadius: Spacing.two,

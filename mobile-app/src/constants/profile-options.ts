@@ -4,6 +4,16 @@ export const GOALS_KEY = 'overview_goals';
 // Where the chosen Fitness Level is saved on the device.
 export const FITNESS_LEVEL_KEY = 'fitness_level';
 
+export const GOAL_OPTIONS = [
+  'Lift more',
+  'Grow muscle',
+  'Stay consistent',
+  'Beginning a new journey',
+  'Learn proper form',
+  'Come back from a break',
+  'Stay healthy',
+];
+
 export const FITNESS_LEVELS = [
   {
     level: 'Beginner',
