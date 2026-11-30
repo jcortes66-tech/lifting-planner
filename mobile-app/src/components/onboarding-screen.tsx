@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Keyboard,
   KeyboardAvoidingView,
@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 
+import { GoalsPicker } from '@/components/goals-picker';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { API_BASE_URL } from '@/constants/api';
@@ -34,6 +35,27 @@ export function OnboardingScreen() {
   const handleSelectLevel = (level: string) => {
     setFitnessLevel(level);
     setShowLevelPicker(false);
+  };
+
+  const goalLines = useMemo(
+    () =>
+      goals
+        .split('\n')
+        .map((line) => line.trim())
+        .filter((line) => line.length > 0),
+    [goals]
+  );
+
+  const handleToggleGoal = (goal: string) => {
+    setGoals((current) => {
+      const lines = current
+        .split('\n')
+        .map((line) => line.trim())
+        .filter((line) => line.length > 0);
+      const isSelected = lines.includes(goal);
+      const next = isSelected ? lines.filter((line) => line !== goal) : [...lines, goal];
+      return next.join('\n');
+    });
   };
 
   const handleFinish = async () => {
@@ -89,20 +111,13 @@ export function OnboardingScreen() {
             Profile.
           </ThemedText>
 
-          <ThemedText type="small" themeColor="textSecondary">
-            Full Name
+          <ThemedText type="small" themeColor="textSecondary" style={styles.fieldLabel}>
+            Goals
           </ThemedText>
-          <TextInput
-            value={name}
-            onChangeText={setName}
-            placeholder="Add your name"
-            placeholderTextColor={theme.textSecondary}
-            returnKeyType="done"
-            style={[
-              styles.input,
-              { color: theme.text, backgroundColor: theme.background, borderColor: theme.border },
-            ]}
-          />
+          <ThemedText themeColor="textSecondary" style={styles.goalsHelp}>
+            Tap the ones you are training toward right now. Tap again to set one down.
+          </ThemedText>
+          <GoalsPicker selected={goalLines} onToggle={handleToggleGoal} />
 
           <ThemedText type="small" themeColor="textSecondary" style={styles.fieldLabel}>
             Fitness Level
@@ -212,15 +227,8 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.three,
     marginBottom: Spacing.two,
   },
-  goalsInput: {
-    borderRadius: Spacing.two,
-    borderWidth: 1,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-    fontSize: 16,
-    minHeight: 100,
-    textAlignVertical: 'top',
-    marginBottom: Spacing.three,
+  goalsHelp: {
+    marginBottom: Spacing.two,
   },
   button: {
     borderRadius: Spacing.two,
