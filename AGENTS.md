@@ -1,9 +1,8 @@
 # AGENTS.md
 
-- Work only on the current branch. Never commit to main.
-- After each change that leaves the tests passing, make a commit.
-- One commit per change. Do not batch unrelated edits.
-- Write the commit message yourself: what changed, then why, in the imperative.
-- Ask me for the Checked: lines before committing. Do not invent them.
-- Do not merge until I say the branch is reviewed and finished.
-- When I do, merge into main with --no-ff, push, and delete the branch.
+- New features and major changes go on their own branch, not directly on main. Small changes (docs, cleanup, config) can be committed straight to main.
+- Before major changes, explain the plan. Keep existing functionality unless a change is needed or requested.
+- Run the relevant tests before committing. One commit per change.
+- Never claim something was tested without confirming.
+- Never commit passwords, API keys, tokens, or other credentials. Update docs when a change affects how the app works, installs, or runs.
+- Only merge a branch after I confirm it's reviewed and finished. Merge with `--no-ff`, push, then delete the branch.
