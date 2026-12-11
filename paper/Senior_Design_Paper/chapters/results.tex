@@ -1,0 +1,67 @@
+\section{Functional Testing}
+\label{sec:testing}
+
+Throughout development, I tested my app to make sure its features worked correctly. I tested the features myself after making any small changes. I also used GitHub to keep track of what I tested before merging new features into the main branch. Table~\ref{tab:testing} shows the main tests I completed.
+
+\begin{table}[h]
+\centering
+\caption{Functional tests performed during development.}
+\label{tab:testing}
+\small
+\begin{tabular}{|p{4.6cm}|p{4.9cm}|p{3.6cm}|}
+\hline
+\textbf{Test Case} & \textbf{Expected Result} & \textbf{Result} \\
+\hline
+Register with an existing email & Prevent a duplicate account from being created & Pass \\
+\hline
+Register with a short password & Reject passwords shorter than 8 characters & Pass \\
+\hline
+Log in with the wrong password & Reject the login attempt & Pass \\
+\hline
+Log a workout without a session token & Prevent the workout from being saved & Pass \\
+\hline
+Log a workout with a valid token & Save the workout under the correct account and keep it separate from other users & Pass \\
+\hline
+View available exercises & Display all 13 exercises, including Barbell Bench Press & Pass \\
+\hline
+Test RPE recommendations & Show the correct recommendations for low, moderate, and high RPE values & Pass \\
+\hline
+Test new account signup & Start with no previously saved fitness level or goals & Pass after fixing the issue \\
+\hline
+Update profile information & Save changes to the user's name, email, fitness level, and goals & Pass \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Recommendation Examples}
+\label{sec:recexamples}
+
+To test my recommendation system, I used different RPE values to make sure the app suggested the correct adjustments. The following examples were also shown in my recorded demonstration.
+
+\begin{itemize}
+  \item \textbf{RPE 8 (Moderate):} A user logged Cable Chest Fly at 20 lb for 6 repetitions. Since the exercise was challenging but manageable, the app recommended keeping the same weight and increasing to 7 repetitions.
+
+  \item \textbf{RPE 3 (Easy):} A user logged Barbell Back Squat at 124 lb for 6 repetitions. Since the exercise felt easy, the app recommended increasing the weight to 129 lb while keeping the same repetitions.
+
+  \item \textbf{RPE 10 (Very Difficult):} A user logged Romanian Deadlift at 134 lb for 6 repetitions. Since the exercise was rated as very difficult, the app recommended repeating the same weight and repetitions.
+\end{itemize}
+
+These examples helped me confirm that the app was following the recommendation rules I created. I also tested the ``Use This'' button to make sure it automatically filled in the suggested weight and repetitions.
+
+\section{Demonstration}
+\label{sec:demo}
+
+I recorded a demonstration of my Lifting Generator App to show how its main features work. In the video, I explain the purpose of my project, demonstrate how users can log workouts and receive RPE-based recommendations, and show how I organized my development process using GitHub.
+
+The recorded demonstration is available here:
+
+\url{https://youtu.be/DrRJldhWMAI}
+
+\section{Limitations}
+\label{sec:limitations}
+
+One of my biggest limitations was testing. Since this was a solo project, I tested most of the features myself and did not create automated tests. Although I was able to find and fix several problems, I did not have multiple beginners test the application. Because of this, there may still be design or navigation issues that I have not noticed.
+
+Another limitation is the recommendation system. Right now, the app uses the user's most recent RPE or repetitions to suggest what they should lift next. Although users can select their fitness level and personal goals, this information is not yet included in the recommendations. In the future, I would like to improve this feature so it can consider more information about each user.
+
+The backend was also tested locally using my development computer and phone rather than being deployed as a public service. Finally, I have not tested whether using my app over several weeks or months actually improves strength, confidence, or workout consistency. The research I reviewed supports the general ideas behind my app, but more testing would be needed to understand how effective my specific application is.

@@ -1,0 +1,91 @@
+\section{Development Process}
+\label{sec:process}
+
+Throughout my project, I used GitHub Issues and milestones to keep track of my progress. I created three main milestones: Exploratory Phase, User Accounts, and Progressive Overload Recommendations. Each milestone focused on different features, such as saving workouts, creating user accounts, and recommending lifting weights. By the end of development, I completed all 20 issues and had 43 commits.
+
+I also used an AI coding assistant called Claude to help with development. I created an \texttt{AGENTS.md} file with rules for how changes should be made. For example, new features needed their own branches, and major changes had to be planned before starting. 
+
+\section{Technology Changes During the Project}
+\label{sec:techchanges}
+
+At first, I started developing my backend using Java and planned to use MongoDB for the database. However, I later switched to Node.js and Express because I was already more familiar with JavaScript from previous projects. This also allowed me to use the same programming language for both the frontend and backend.
+
+I also decided to use SQLite instead of MongoDB. After doing some research and hearing positive feedback from classmates, I found that SQLite was easier to set up and worked well for a project of this size.
+
+\section{Backend}
+\label{sec:backend}
+
+\subsection{Database Setup}
+\label{sec:dbsetup}
+
+I used SQLite to store information such as user accounts, exercises, workout records, and sessions. When the backend starts, it creates the necessary tables if they do not already exist. This allows the database to keep previously saved information.
+
+I also made small changes to the database during development. For example, I added a name field for user profiles and renamed an exercise to keep the exercise names consistent throughout the app.
+
+\subsection{Authentication}
+\label{sec:auth}
+When a user logs in, the backend creates a session token to identify their account. The app stores this token using \texttt{expo-secure-store} and sends it with requests that require authentication. The backend then checks whether the token is valid before allowing access to the user's information.
+
+Figure~\ref{fig:requireauth} shows the code used to check session tokens.
+
+\begin{figure}[h]
+\begin{verbatim}
+function requireAuth(req, res, next) {
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return res.status(401).json({ error: "Login required" });
+  }
+
+  const token = authHeader.slice("Bearer ".length);
+  const session = db.prepare(
+  "SELECT user_id FROM sessions WHERE token = ?").get(token);
+
+  if (!session) {
+    return res.status(401).json({ error: "Login required" });
+  }
+
+  req.userId = session.user_id;
+  next();
+}
+
+\end{verbatim}
+\caption{Code used to check user authentication.}
+\label{fig:requireauth}
+\end{figure}
+
+\subsection{Input Validation and User Data}
+\label{sec:validation}
+
+Before saving a workout, the backend checks that the information entered is valid. For example, the exercise must exist, the weight and repetitions must be positive numbers, and RPE must be between 1 and 10 if provided.
+
+I also made sure workout records are connected to the correct user account. Originally, the app saved workouts under one fixed user ID, but I changed this so each user's workout history is stored and retrieved using their own account ID.
+
+\subsection{Recommendation Engine}
+\label{sec:recengine}
+
+One of the main features I developed was the weight recommendation system. This feature works in the frontend and uses the rules shown in Table~\ref{tab:rules}.
+
+When a user selects an exercise they have completed before, the app looks at their most recent saved set. Based on the RPE, it recommends increasing the weight, adding another repetition, or repeating the same workout.
+
+\section{Mobile Application}
+\label{sec:mobileapp}
+
+I developed the mobile application using React Native, Expo, and Expo Router. I organized the app into five main tabs: Overview, Log, Progress, Guides, and Profile.
+
+The Overview tab displays daily motivational quotes and personal goals. The Log tab allows users to record workouts and receive recommendations, while the Progress tab shows their previous workout records.
+
+The Guides tab includes 13 exercises organized into six muscle groups, and the Profile tab allows users to update their personal information, fitness level, and goals.
+
+I also created a signup and login process with a short onboarding questionnaire. New users can select their fitness level and goals before using the app. 
+
+\section{Challenges}
+\label{sec:challenges}
+
+One of my biggest challenges was designing the app. I wanted it to be simple, with quick signup and easy navigation. I had to think about how someone using it for the first time would feel and whether certain features might be confusing.
+
+Another challenge happened while testing user accounts. When I created a new account, I noticed that it was showing the previous account's saved fitness level and goals. I fixed this by clearing the previous local information when a new account is created, instead of clearing it every time someone logs in.
+
+I also experienced some technical problems while testing on my phone. At one point, I had to update Expo to match the version of Expo Go installed on my phone. I also had to update my backend connection whenever I switched between Wi-Fi networks.
+
+Fixing these problems sometimes took longer than I expected. However, they helped me improve my troubleshooting skills and understand the importance of testing my application.

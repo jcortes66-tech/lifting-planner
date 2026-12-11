@@ -1,0 +1,135 @@
+\section{Overview}
+\label{sec:overview}
+
+My app follows a client-server design. The frontend was built using React Native and Expo Router, while the backend uses Node.js and Express. The app communicates with the backend through HTTP requests, and the backend is responsible for storing and retrieving information from the SQLite database, as shown in Figure~\ref{fig:architecture}. When a user logs in, the app sends a session token with protected requests so the server can identify the user and access their information.
+
+The main process begins when a user selects an exercise. The app retrieves their most recent logged set and uses its RPE to recommend a weight and number of repetitions for their next workout. The recommendation appears in a popup with a ``Use This'' button that allows users to apply the suggested values. After completing the exercise, they can save their new set, which is stored in the database. This allows users to keep track of their workouts and receive recommendations based on their previous performance.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  box/.style={rectangle, draw, minimum width=6.5cm, minimum height=0.9cm, align=center},
+  arr/.style={<->, >=Stealth, thick},
+  lbl/.style={font=\small, align=center}
+]
+\node[box] (mobile) {Mobile App\\(React Native + Expo Router)};
+\node[box, below=1.4cm of mobile] (api) {REST API\\(Node.js + Express)};
+\node[box, below=1.4cm of api] (db) {SQLite Database\\(\texttt{lifting.db})};
+\draw[arr] (mobile) -- (api) node[midway, right, lbl] {HTTP / JSON};
+\draw[arr] (api) -- (db) node[midway, right, lbl] {SQL};
+\end{tikzpicture}
+\caption{System architecture.}
+\label{fig:architecture}
+\end{figure}
+
+\section{Users and Use Cases}
+\label{sec:usecases}
+
+My app is mainly designed for beginner weightlifters who may not know how much weight to lift or when to increase it. I wanted to create something that could help users track their progress and receive some guidance without always needing a personal trainer.
+
+The main features of my app include:
+
+\begin{itemize}
+  \item Creating an account and logging in.
+  \item Completing an onboarding questionnaire to select a fitness level and personal goals.
+  \item Logging exercises with weight, repetitions, and an optional RPE.
+  \item Receiving personalized weight and repetition recommendations based on previous workouts.
+  \item Viewing workout history and tracking lifting progress.
+  \item Browsing exercise guides organized by muscle group.
+  \item Updating profile information, fitness level, and goals.
+\end{itemize}
+
+\section{Data Model}
+\label{sec:datamodel}
+
+I used SQLite to store and manage the information needed for my app. As shown in Table~\ref{tab:schema}, the database contains four tables that organize users, exercises, workout records, and sessions.
+
+\begin{table}[h]
+\centering
+\caption{Database tables and their purpose.}
+\label{tab:schema}
+\begin{tabular}{|p{2.8cm}|p{5.5cm}|p{4.8cm}|}
+\hline
+\textbf{Table} & \textbf{Key Columns} & \textbf{Purpose} \\
+\hline
+users & id, email, password\_hash, name, created\_at & Stores account info \\
+\hline
+exercises & id, name, muscle\_group & Lists available exercises \\
+\hline
+logged\_sets & id, user\_id, exercise\_id, weight, reps, rpe, logged\_at & Stores each logged workout set \\
+\hline
+sessions & token, user\_id & Identifies logged-in users \\
+\hline
+\end{tabular}
+\end{table}
+
+Each workout record is connected to a specific user and exercise. This allows users to view their own workout history without mixing their information with another account. The sessions table stores the information needed to identify logged-in users through their session tokens.
+
+The exercises table contains the available exercises in the app. Instead of saving the exercise name in every workout record, each record references an exercise ID. This makes it easier to manage exercise information.
+
+\section{API Design}
+\label{sec:api}
+
+For communication between the frontend and backend, I used a REST API built with Node.js and Express. Table~\ref{tab:api} shows the endpoints used in my application.
+
+\begin{table}[h]
+\centering
+\caption{Main API endpoints.}
+\label{tab:api}
+\begin{tabular}{|p{3.2cm}|p{1.8cm}|p{6.9cm}|}
+\hline
+\textbf{Endpoint} & \textbf{Method} & \textbf{Description} \\
+\hline
+/api/register & POST & Create a new user account \\
+\hline
+/api/login & POST & Authenticate a user, issue a session token \\
+\hline
+/api/me & GET & Retrieve the logged-in user's profile \\
+\hline
+/api/me & PATCH & Update the user's name or email \\
+\hline
+/api/exercises & GET & List available exercises \\
+\hline
+/api/logs & POST & Save a new workout set \\
+\hline
+/api/logs & GET & Retrieve the user's workout history \\
+\hline
+\end{tabular}
+\end{table}
+
+Most endpoints require a session token to make sure users can only access their own information. Registration and login are the exceptions because users do not have a token until they sign in.
+
+\section{Progressive Overload Recommendation Rules}
+\label{sec:rules}
+
+One of the main features I wanted to include was a recommendation system that helps beginners understand when to increase their lifting weight. I based this feature on RPE (Rate of Perceived Exertion), which measures how difficult an exercise feels from 1 to 10.
+
+The app uses the RPE from the user's most recent set to determine whether they should increase their weight, add another repetition, or repeat the same workout. This approach relates to autoregulation because the recommendations are based on the user's reported effort rather than a fixed progression schedule~\cite{huang2025autoregulated}.
+
+Table~\ref{tab:rules} shows the rules I created for my application.
+
+\begin{table}[h]
+\centering
+\caption{Recommendation rules based on previous workout performance.}
+\label{tab:rules}
+\begin{tabular}{|p{4.3cm}|p{4.3cm}|p{4.6cm}|}
+\hline
+\textbf{Previous Workout} & \textbf{Next Recommendation} & \textbf{Explanation Shown} \\
+\hline
+RPE 1--6 (Easy) & Increase weight, same reps & ``Last time felt manageable. Add 5 lb and keep the same reps.'' \\
+\hline
+RPE 7--8 (Moderate) & Same weight, add 1 rep & ``Solid effort last time. Keep the same weight and aim for one more rep.'' \\
+\hline
+RPE 9--10 (Very Difficult) & Same weight and reps & ``That was close to max effort. Repeat the same weight and reps before adding more.'' \\
+\hline
+\end{tabular}
+\end{table}
+
+I also wanted users to understand why the app recommends a certain adjustment. Because of this, each recommendation includes a short explanation and a ``Use This'' button that automatically fills in the suggested weight and repetitions.
+
+\section{User Interface Design}
+\label{sec:ui}
+
+One of my biggest priorities was creating a simple design that beginners could easily understand. I used Expo Router to organize the app into five tabs: Overview, Log, Progress, Guides, and Profile.
+
+The Overview tab displays motivational quotes and fitness goals. The Log tab allows users to record workouts and receive recommendations, while the Progress tab shows their workout history. The Guides tab organizes exercises by muscle group, and the Profile tab lets users update their personal information and goals.

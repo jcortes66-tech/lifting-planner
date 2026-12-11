@@ -1,0 +1,51 @@
+\section{Motivation}
+\label{sec:motivation}
+For many people, the hardest part about the gym is knowing what to do once they get there and how to get into working out. Many beginners don't know how to get started at the gym: they have no motivation, they're confused on what to focus on, they don't have any clear tracking of their workouts, or they don't have the guidance to help them out. There are beginners who are scared of lifting weights because they don't want to get hurt or lift incorrectly.
+
+In my own experience, when I first began my lifting journey I was scared of weight and very confused on where to begin. I didn't want to get an instructor or coach to help me since they can be very expensive, and at that time I didn't have that financial stability. Thankfully, I had the time to do my research on where I should begin and what my goals were. There wasn't an app that gave me the correct guidance or information to begin my lifting journey. It took a lot of time and practice to map out exactly what I wanted to do. Little by little I became more confident in my own journey and experience. But I have always thought, what if I had extra help and guidance for my lifting journey? How much more confident and quicker would I have been in advancing toward my goals?
+
+Not having a solution for this can unmotivate people who want to begin their exercise journey. They hold off or stall since they might not have the time or patience to do the research necessary to lift correctly. Having more guidance could help beginners feel confident and stay motivated.
+
+Although there are several fitness apps, many of them still don't provide the guidance that beginners need. For example, Strong~\cite{strongapp}, Fitbod~\cite{fitbod}, Caliber~\cite{caliber}, and JuggernautAI~\cite{juggernautai} help users track their workouts and progress. However, some of these apps require paid subscriptions or expensive coaching services to access additional guidance. 
+
+Research shows that these challenges can be decreased when people receive proper guidance and support. In a 10-week exercise program, participants who worked with exercise coaches improved their physical fitness and reported fewer barriers to exercising, including a lack of knowledge and confidence~\cite{brinthaupt2010delivery}. This research pointed out the importance of having guidance when beginning a fitness journey, but personal coaching can be expensive and is not financially accessible to everyone. This creates a need for a more accessible solution that can help beginners feel confident and make progress in their workouts.
+
+\section{Problem Statement}
+\label{sec:problem}
+I decided to build a lifting journal that allows users to track their progress on how much they lift, how many reps they complete, and how difficult each exercise feels. When users enter their RPE, which means Rate of Perceived Exertion, they get feedback or a recommendation on how much they should lift for their next workout. Not only does it track users' progress, but users can also learn which workouts they want to improve. This app also gives users daily motivation to continue or begin their journey, and lets users note down their goals to remind them why they are doing this.
+
+This approach is better since it is open to anyone: beginners, people who are coming back from breaks, or people who want to advance in their fitness journey. I wanted to make lifting guidance more accessible to beginners.I want users to feel confident and comfortable when beginning or continuing their fitness journey.
+
+\section{Project Goals and Scope}
+\label{sec:scope}
+
+\begin{table}[h]
+\centering
+\caption{Project scope.}
+\label{tab:scope}
+\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
+\hline
+\textbf{In scope} & \textbf{Out of scope} \\
+\hline
+User accounts (email/password login) & Nutrition and diet tracking \\
+Logging sets (exercise, weight, reps, optional RPE) & Social or community features \\
+Progress history per user & \\
+Exercise catalog guide by muscle group & Machine-learning models \\
+User profile: fitness level and goals & Publishing to app stores \\
+Rule-based progressive overload recommendation & \\
+Mobile app tested on Expo Go & \\
+\hline
+\end{tabular}
+\end{table}
+Table~\ref{tab:scope} shows the main features I focused on and the features I decided to leave out. I wanted to prioritize workout tracking and lifting recommendations before adding more advanced features.
+
+\section{Contributions}
+\label{sec:contributions}
+\begin{itemize}
+  \item A mobile application that lets a user log their sets and view their history. 
+  \item A transparent, rule-based recommendation engine that suggests the next session's weight from the user's last logged performance.
+  \item An exercise guide organized by muscle group.
+\end{itemize}
+
+\section{Paper Organization} 
+This paper is organized into six chapters. Chapter 1 introduces my project and the problem I wanted to solve. Chapter 2 discusses my background research, while Chapter 3 explains the system design. Chapter 4 covers the development process and challenges I faced. Chapter 5 presents the testing and results, and Chapter 6 discusses my conclusions and future improvements.

@@ -1,0 +1,68 @@
+\documentclass[]{csthesis}
+
+\input{preamble/packages.tex}
+\input{preamble/thesis-details.tex}
+\input{preamble/bib-setup.tex}
+
+\begin{document}
+
+\maketitle
+
+\input{chapters/blank-pages.tex}
+%\input{chapters/acknowledgements.tex}
+\input{chapters/abstract.tex}
+
+\cleardoublepage
+\renewcommand{\contentsname}{Table of Contents}
+\setcounter{tocdepth}{3}
+{\setstretch{1.25}
+\tableofcontents
+
+\bigskip
+\noindent{\Large\bfseries \listtablename}
+\makeatletter\@starttoc{lot}\makeatother
+
+\bigskip
+\noindent{\Large\bfseries \listfigurename}
+\makeatletter\@starttoc{lof}\makeatother
+}
+\setlength{\abovedisplayskip}{1pt}
+\setlength{\belowdisplayskip}{15pt}
+\thesisBodyStart
+\titlespacing*{\chapter}{0pt}{0pt}{8mm}
+\chapter{Introduction}
+\label{ch:introduction}
+\input{chapters/introduction.tex}
+
+\chapter{Background and Related Work}
+\label{ch:related-work}
+\input{chapters/related-work.tex}
+
+\chapter{System Design} 
+\label{ch:method}
+\input{chapters/method.tex}
+
+\chapter{Implementation}
+\label{ch:implementation}
+\input{chapters/implementation.tex}
+
+\chapter{Testing and Results}  
+\label{ch:results}
+\input{chapters/results.tex}
+
+\chapter{Conclusions and Future Work}    
+\label{ch:conclusions}
+\input{chapters/conclusions.tex}
+
+\renewcommand{\printReferences}[1][References]{
+    \small
+    \setlength\bibitemsep{0cm}
+    \setstretch{0.95}
+    \printbibliography[notkeyword={game}, title=#1]
+}
+\printReferences
+\chapter*{Glossary}
+\addcontentsline{toc}{chapter}{Glossary}
+\input{chapters/glossary.tex}
+
+\end{document}
