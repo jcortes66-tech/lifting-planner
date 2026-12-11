@@ -3,7 +3,7 @@ STUDENT ID: 212045108
 COURSE: CSC 492
 PROJECT TITLE: Lifting Overload Generator: A Rule-Based Progressive Overload Recommendation App
 SUBMISSION: Senior Design Final Deliverables & Final Exam Bundle
-CREATED: 2026-12-11T05:55:13-08:00
+CREATED: 2026-12-11T06:05:16-08:00
 ENVIRONMENT: Python 3.14.4 | Darwin x86_64
 MUNGER SHA-256: 0b9a3d3be080a1ed31db600e14b6a5a76d212c7aec3c2bd30a8f66c5a2016942
 LATEX PAPER SOURCE FILES (17): paper/Senior_Design_Paper/csthesis.cls, paper/Senior_Design_Paper/main.tex, paper/Senior_Design_Paper/bib/ludography.bib, paper/Senior_Design_Paper/bib/references.bib, paper/Senior_Design_Paper/chapters/abstract.tex, paper/Senior_Design_Paper/chapters/acknowledgements.tex, paper/Senior_Design_Paper/chapters/blank-pages.tex, paper/Senior_Design_Paper/chapters/conclusions.tex, paper/Senior_Design_Paper/chapters/glossary.tex, paper/Senior_Design_Paper/chapters/implementation.tex, paper/Senior_Design_Paper/chapters/introduction.tex, paper/Senior_Design_Paper/chapters/method.tex, paper/Senior_Design_Paper/chapters/related-work.tex, paper/Senior_Design_Paper/chapters/results.tex, paper/Senior_Design_Paper/preamble/bib-setup.tex, paper/Senior_Design_Paper/preamble/packages.tex, paper/Senior_Design_Paper/preamble/thesis-details.tex
@@ -13,13 +13,11 @@ COMPILED PDF FILES (0): NONE FOUND
 
 GIT COMMIT HISTORY:
 Remote Origin: https://github.com/jcortes66-tech/lifting-planner.git
-Commits: 44   Distinct days: 14   First: 2026-09-20   Last: 2026-12-11
+Commits: 46   Distinct days: 14   First: 2026-09-20   Last: 2026-12-11
 Authors: Janet Cortes, jcortes66-tech
 
-UNCOMMITTED CHANGES (not in your commit history):
-  ?? backend-java/
-  ?? munger.py
-
+41832a0  2026-12-11  jcortes66-tech  Add original Java backend attempt for reference
+c4509c4  2026-12-11  jcortes66-tech  Add munger.py and generated bundle
 8b3c091  2026-12-11  jcortes66-tech  Add senior design paper LaTeX source
 4128de2  2026-12-07  jcortes66-tech  Updated AGENTS.md guidelines
 410bf5b  2026-12-07  jcortes66-tech  Remove unused Java backend from an earlier pivot
